@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Jebakan Kata — Cepat Itu Rugimana</title>
+<style>
+  :root{
+    --bg:#120b26; --card:rgba(255,255,255,.06); --cardb:rgba(255,255,255,.1);
+    --text:#f2ecff; --muted:#a99cc7;
+    --green:#4ade80; --red:#f87171; --amber:#fbbf24; --blue:#60a5fa; --violet:#c084fc;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:#120b26}
+  body{
+    background:radial-gradient(900px 420px at 50% -100px,#7c3aed66,transparent),
+               radial-gradient(700px 400px at 115% 110%,#db277744,transparent),
+               var(--bg);
+    color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:90px; user-select:none;
+  }
+  header{
+    position:sticky; top:0; z-index:20; overflow:hidden;
+    background:linear-gradient(135deg,#6d28d9 0%,#a21caf 60%,#be185d 100%);
+    padding:14px 16px 13px; border-radius:0 0 22px 22px; box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  header::before{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+    background:repeating-linear-gradient(90deg,#fbbf24 0 24px,#7c3aed 24px 48px);
+    animation:road 1.1s linear infinite;opacity:.8}
+  @keyframes road{to{transform:translateX(-48px)}}
+  .hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .logo{font-weight:800;font-size:16px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .badgep{font-size:11px;font-weight:700;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);padding:4px 10px;border-radius:20px}
+  .hdr-mid{display:flex;justify-content:space-between;align-items:flex-end}
+  .score{font-size:24px;font-weight:800;color:#fde68a;text-shadow:0 2px 10px rgba(251,191,36,.35)}
+  .right{text-align:right;font-size:12px;color:#fce7f3}
+  .hdr-bar{display:flex;gap:8px;margin-top:9px;font-size:11px}
+  .pill{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);padding:4px 9px;border-radius:9px}
+  .pill b{color:#fff}
+  main{padding:13px 13px 8px}
+  .card{background:var(--card);border:1px solid var(--cardb);border-radius:18px;padding:15px;margin-bottom:12px;backdrop-filter:blur(6px);box-shadow:0 6px 22px rgba(0,0,0,.3)}
+  .typebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .typebadge{font-size:11px;font-weight:800;padding:5px 11px;border-radius:14px;background:rgba(96,165,250,.18);color:#93c5fd;border:1px solid rgba(96,165,250,.35)}
+  .typebadge.trap{background:rgba(251,191,36,.16);color:#fcd34d;border-color:rgba(251,191,36,.4)}
+  .typebadge.anagram{background:rgba(74,222,128,.15);color:#86efac;border-color:rgba(74,222,128,.35)}
+  .typebadge.hidden{background:rgba(192,132,252,.16);color:#d8b4fe;border-color:rgba(192,132,252,.4)}
+  .qtext{font-size:17px;line-height:1.45;font-weight:600;margin-bottom:14px}
+  .qtext .big{display:block;font-size:24px;font-weight:800;color:#fde68a;margin:6px 0;letter-spacing:1px}
+  .opts{display:grid;gap:9px}
+  .opt{
+    width:100%;text-align:left;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+    color:var(--text);border-radius:14px;padding:13px 14px;font-size:14.5px;font-weight:600;cursor:pointer;
+    transition:transform .08s,background .15s,border-color .15s;
+  }
+  .opt:active{transform:scale(.98)}
+  .opt:disabled{cursor:default;opacity:.85}
+  .opt.correct{background:rgba(74,222,128,.22);border-color:#4ade80;opacity:1}
+  .opt.wrong{background:rgba(248,113,113,.2);border-color:#f87171;opacity:1}
+  .opt.dim{opacity:.4}
+  .feedback{border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45;margin-top:12px;border:1px solid}
+  .feedback.ok{background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.5);color:#bbf7d0}
+  .feedback.no{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.5);color:#fecaca}
+  .feedback.trap{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.5);color:#fde68a}
+  .feedback b{display:block;margin-bottom:4px;font-size:14px}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:13px;font-size:14.5px;font-weight:800;cursor:pointer;margin-top:12px;color:#1c0b2e;background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 5px 18px rgba(251,191,36,.3)}
+  .btn:active{transform:scale(.98)}
+  .btn.blue{background:linear-gradient(135deg,#60a5fa,#4338ca);color:#fff;box-shadow:0 5px 18px rgba(96,165,250,.3)}
+  .btn:disabled{background:#3b2f4d;color:#8d7fa8;box-shadow:none;cursor:not-allowed}
+  .btn.small{width:auto;display:inline-block;padding:8px 14px;font-size:12px;margin:6px 6px 0 0}
+  .timer{height:10px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;margin:0 0 12px}
+  .timer>div{height:100%;background:linear-gradient(90deg,#4ade80,#fbbf24,#f87171);width:100%;transition:width .2s linear}
+  .thinkmeta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 10px;line-height:1.5}
+  .bigstat{font-size:40px;font-weight:800;color:#fde68a;text-align:center;margin:6px 0}
+  .row{display:flex;justify-content:space-between;font-size:13px;margin:7px 0;color:var(--muted)}
+  .row b{color:var(--text)}
+  .dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+  .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18)}
+  .dots i.on{background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 0 10px rgba(251,191,36,.8)}
+  .dots i.done{background:#4ade80}
+  #toast{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;width:90%;max-width:430px;text-align:center}
+  #toast div{display:inline-block;background:#1e1b4b;color:#e0e7ff;border:1px solid #4338ca;padding:9px 16px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #toast.show{opacity:1}
+  #toast.bad div{background:#450a0a;color:#fecaca;border-color:#7f1d1d}
+  .legend{font-size:11px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.5}
+  .streak{font-size:13px;font-weight:800;color:#fda4af}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-top">
+    <div class="logo">🧠 JEBAKAN KATA</div>
+    <div class="badgep">Mode: <span id="modeTag">Latih</span></div>
+  </div>
+  <div class="hdr-mid">
+    <div class="score">⭐ <span id="score">0</span></div>
+    <div class="right"><span class="streak" id="streak">🔥 0</span><br>Skor pribadi: <span id="best">0</span></div>
+  </div>
+  <div class="hdr-bar">
+    <div class="pill">❓ Soal <b id="qnum">1/10</b></div>
+    <div class="pill">⏱️ Waktu pikir <b id="clock">—</b></div>
+    <div class="pill">🎯 Benar <b id="right">0</b></div>
+  </div>
+</header>
+<main id="view"></main>
+<div id="toast"><div></div></div>
+
+<script>
+"use strict";
+/* ================= BANGSA SOAL ================= */
+const DB = [
+ /* ---------- JEBAKAN (premis/hitungan menyesatkan) ---------- */
+ {t:"trap", q:"Sebuah motor berjalan 60 km/jam. Dalam 20 menit, jaraknya?", o:["20 km","30 km","60 km","120 km"], a:0,
+  e:"20 menit = 1/3 jam → 60 : 3 = 20 km. Jangan cepat ambil 120."},
+ {t:"trap", q:"5 mesin membuat 5 kursi dalam 5 menit. Berapa menit 100 mesin membuat 100 kursi?", o:["5 menit","10 menit","20 menit","100 menit"], a:0,
+  e:"1 mesin butuh 5 menit untuk 1 kursi. 100 mesin bekerja paralel → tetap 5 menit."},
+ {t:"trap", q:"Berapa bulan dalam setahun yang punya tanggal ke-28?", o:["1 bulan","2 bulan","12 bulan","Tidak ada"], a:2,
+  e:"Semua 12 bulan punya tanggal 28 (meski Februari hanya sampai itu)."},
+ {t:"trap", q:"Berapa kali angka '9' muncul jika ditulis 1 sampai 100?", o:["9","10","19","20"], a:3,
+  e:"Satuan: 9,19,…,99 = 10. Puluhan: 90–99 = 10. Total 20 (99 dihitung dua kali)."},
+ {t:"trap", q:"2 + 2 x 0 + 2 = ?", o:["4","2","6","0"], a:0,
+  e:"Perkalian dulu: 2 x 0 = 0 → 2 + 0 + 2 = 4."},
+ {t:"trap", q:"Sebuah kotak ukuran 10 cm x 10 cm x 10 cm. Volume?", o:["30 cm³","100 cm³","1.000 cm³","10.000 cm³"], a:2,
+  e:"10 x 10 x 10 = 1.000 cm³ (bukan panjang sisinya)."},
+ {t:"trap", q:"1 kg baja vs 1 kg bulu. Mana yang lebih berat?", o:["Baja","Bulu","Sama","Baja jauh lebih berat"], a:2,
+  e:"Massanya sama persis; bedanya jenis/keadaan bahan."},
+ {t:"trap", q:"Seorang ayah punya 4 anak. Setiap anak punya 1 saudara laki-laki. Berapa jumlah anak ayah itu?", o:["4","5","6","7"], a:1,
+  e:"4 anak perempuan + 1 anak laki-laki = 5 anak."},
+ {t:"trap", q:"Andi 10 tahun, ibunya 3x umurnya. Berapa tahun lagi ibunya 2x umur Andi?", o:["5","10","15","20"], a:1,
+  e:"Ibu 30, selisih 20 tahun. Saat Andi 20, ibu 40 → 2x. Jadi 10 tahun."},
+ {t:"trap", q:"Apa yang makin besar makin kecil?", o:["Lubang","Bola","Api","Bukit"], a:0,
+  e:"Lubang makin besar → bagian yang hilang makin banyak."},
+ {t:"trap", q:"Di puncak gunung tinggi, air mendidih pada...", o:["Sama seperti di laut","Lebih rendah dari 100°C","Lebih tinggi dari 100°C","Tidak pernah mendidih"], a:1,
+  e:"Tekanan lebih rendah → titik didih lebih rendah dari 100°C."},
+ {t:"trap", q:"Ibu membeli 3,5 kg beras, dipakai 1,25 kg. Sisa?", o:["2,25 kg","2,50 kg","1,25 kg","4,75 kg"], a:0,
+  e:"3,50 − 1,25 = 2,25 kg."},
+ {t:"trap", q:"Motor menempuh 12 km dalam 2 jam. Kecepatan rata-ratanya?", o:["6 km/jam","12 km/jam","24 km/jam","36 km/jam"], a:0,
+  e:"12 : 2 = 6 km/jam."},
+ {t:"trap", q:"Ani punya 2x kelereng Budi. Total kelereng mereka 36. Kelereng Budi?", o:["12","18","24","8"], a:0,
+  e:"3 bagian = 36 → 1 bagian = 12 (Budi); Ani 24."},
+ {t:"trap", q:"Angka terbesar yang bisa dibentuk dari digit 1, 2, 3 tanpa pengulangan?", o:["321","312","231","123"], a:0,
+  e:"Urutkan terbesar ke besar: 321."},
+ {t:"trap", q:"Ayam menetokkan 3 telur per hari. Dalam 10 hari, 2 telur hilang. Tersisa?", o:["30","28","27","20"], a:1,
+  e:"30 − 2 = 28 telur."},
+ {t:"trap", q:"Berapa detik dalam 1,5 menit?", o:["90","60","75","120"], a:0,
+  e:"1,5 x 60 = 90 detik."},
+ {t:"trap", q:"Rina lebih tinggi dari Sari, Sari lebih tinggi dari Dewi. Siapa paling tinggi?", o:["Rina","Sari","Dewi","Tidak bisa dipastikan"], a:0,
+  e:"Rina > Sari > Dewi → Rina paling tinggi."},
+
+ /* ---------- ANAGRAM ---------- */
+ {t:"anagram", q:"Tebak katanya: <span>GAPIS</span>", o:["PISANG","PIGAS","NAPGIS","GAPIS"], a:0, e:"G-A-P-I-S → PISANG."},
+ {t:"anagram", q:"Tebak katanya: <span>UPESTA</span>", o:["SEPATU","SETUPA","PASETU","UPSTA"], a:0, e:"U-P-E-S-T-A → SEPATU."},
+ {t:"anagram", q:"Tebak katanya: <span>GUNBA</span>", o:["BUNGA","BUGNA","GNABA","NUGBA"], a:0, e:"G-U-N-B-A → BUNGA."},
+ {t:"anagram", q:"Tebak katanya: <span>SUMAK</span>", o:["KAMUS","MUSAK","SUMAK","KUSAM"], a:0, e:"S-U-M-A-K → KAMUS."},
+ {t:"anagram", q:"Tebak katanya: <span>RANELTE</span>", o:["LENTERA","LENTRA","RENALTE","TELLERA"], a:0, e:"R-A-N-E-L-T-E → LENTERA."},
+ {t:"anagram", q:"Tebak katanya: <span>TILAME</span>", o:["MELATI","TELAMI","MELITA","LATIME"], a:0, e:"T-I-L-A-M-E → MELATI."},
+ {t:"anagram", q:"Tebak katanya: <span>PISENO</span>", o:["SENOPI","NOPEIS","SENIPO","PISENO"], a:0, e:"P-I-S-E-N-O → SENOPI."},
+ {t:"anagram", q:"Tebak katanya: <span>NGALEG</span>", o:["GELANG","LANGEG","GALENG","NGELAG"], a:0, e:"N-G-A-L-E-G → GELANG."},
+ {t:"anagram", q:"Tebak katanya: <span>TUNIP</span>", o:["PINTU","TUNIP","PUTIN","TIPUN"], a:0, e:"T-U-N-I-P → PINTU."},
+ {t:"anagram", q:"Tebak katanya: <span>KESTAB</span>", o:["BASKET","KABSET","BAKEST","SKBATE"], a:0, e:"K-E-S-T-A-B → BASKET."},
+
+ /* ---------- KATA TERSEMBUNYI ---------- */
+ {t:"hidden", q:"Kata apa yang ada di dalam kata ini? <span class='big'>SEBAPAKAN</span>", o:["BAPAK","BEPAK","PAPAN","BAKAR"], a:0,
+  e:"S-E-<b>BAPAK</b>-A-N. Baca berurutan tanpa spasi."},
+ {t:"hidden", q:"Kata apa yang ada di dalam kata ini? <span class='big'>MENUNGGU</span>", o:["TUNGGU","MENGUN","UNGUN","NGGUN"], a:0,
+  e:"ME-<b>TUNGGU</b>. Baca berurutan tanpa spasi."},
+ {t:"hidden", q:"Kata apa yang ada di dalam kata ini? <span class='big'>MEMBAGAI</span>", o:["BAGAI","MEMBA","AGAI","BAGIA"], a:0,
+  e:"ME-<b>BAGAI</b>. Baca berurutan tanpa spasi."},
+ {t:"hidden", q:"Kata apa yang ada di dalam kata ini? <span class='big'>MENJALANI</span>", o:["JALAN","LAPAN","PANJ","SANJA"], a:0,
+  e:"ME-<b>JALAN</b>-NI. Baca berurutan tanpa spasi."},
+ {t:"hidden", q:"Kata apa yang ada di dalam kata ini? <span class='big'>MENYAMPAI</span>", o:["SAMPAI","PAMPA","SAMPI","YAMPA"], a:0,
+  e:"ME-<b>SAMPAI</b>. Baca berurutan tanpa spasi."},
+ {t:"hidden", q:"Kata apa yang ada di dalam kata ini? <span class='big'>MEMBANTU</span>", o:["BANTU","EMBA","MUNTU","NANTU"], a:0,
+  e:"ME-<b>BANTU</b>. Baca berurutan tanpa spasi."},
+ {t:"hidden", q:"Kata apa yang ada di dalam kata ini? <span class='big'>MENARI</span>", o:["NARI","ENAR","MENA","RINA"], a:0,
+  e:"ME-<b>NARI</b>. Baca berurutan tanpa spasi."}
+];
+
+/* ================= ENGINE ================= */
+const Q_LEN = 10, TIME = 25;
+let Q=[], idx=0, score=0, streak=0, best=+(localStorage.getItem("jk_best")||0), correct=0;
+let answered=false, qStart=0, locked=false, mode="latih";
+const $ = id => document.getElementById(id);
+const v = $("view");
+const pool = () => DB.slice();
+const shuffle = arr => { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; };
+
+function rndSeed(d){ const x = Math.floor(new Date(d).getTime()/86400000); return x>>>0; }
+function seeded(seed){ let s=seed; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+function dailySet(){
+  const rand = seeded(rndSeed(new Date().toISOString().slice(0,10)));
+  const copy = DB.slice();
+  for(let i=copy.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [copy[i],copy[j]]=[copy[j],copy[i]]; }
+  return copy.slice(0,Q_LEN);
+}
+function startGame(daily){
+  mode = daily?"tantangan":"latih";
+  Q = daily?dailySet():shuffle(pool()).slice(0,Q_LEN);
+  idx=0; score=0; streak=0; correct=0; answered=false;
+  $("modeTag").textContent = mode==="tantangan"?"Tantangan Hari Ini":"Latih";
+  render();
+}
+function fmtTime(s){ return s<10? "0"+s : ""+s; }
+
+function render(){
+  if(idx>=Q.length){ return renderResult(); }
+  answered=false; locked=false; qStart=Date.now();
+  const c = Q[idx];
+  const badge = c.t==="trap" ? "<span class='typebadge trap'>🎲 Jebakan</span>"
+    : c.t==="anagram" ? "<span class='typebadge anagram'>🔤 Anagram</span>"
+    : "<span class='typebadge hidden'>🔎 Kata Tersembunyi</span>";
+  const opts = c.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("");
+  v.innerHTML = `
+    <div class="card">
+      <div class="typebar">${badge}<span>Soal ${idx+1}/${Q.length}</span></div>
+      <div class="thinkmeta"><span>Waktu pikir</span><span id="tw">0 detik</span></div>
+      <div class="timer"><div id="tb"></div></div>
+      <div class="qtext">${c.q}</div>
+      <div class="opts">${opts}</div>
+      <div id="fb"></div>
+      <div id="actions" style="margin-top:12px">
+        <button class="btn blue small" id="hint">💡 Petunjuk (−50)</button>
+      </div>
+      <div class="dots">${Q.map((_,i)=>`<i class="${i<idx?"done":i===idx?"on":""}"></i>`).join("")}</div>
+      <div class="legend">Poin = 100 dasar + bonus waktu (makin lama mikir, makin banyak) + bonus jebakan.<br>Jawab <b>cepat</b> = bonus waktu hilang.</div>
+    </div>`;
+  $("qnum").textContent = (idx+1)+"/"+Q.length;
+  updateHud();
+  document.querySelectorAll(".opt").forEach(b=>b.addEventListener("click", ()=>answer(+b.dataset.i)));
+  $("hint").addEventListener("click", useHint);
+  tickStart();
+}
+function tickStart(){
+  clearInterval(window._t);
+  const t0=Date.now();
+  window._t = setInterval(()=>{
+    const el=(Date.now()-t0)/1000;
+    const el2=Math.min(TIME, el);
+    const tb=$("tb"); if(tb) tb.style.width=(el2/TIME*100)+"%";
+    const tw=$("tw"); if(tw) tw.textContent=Math.floor(el2)+" detik";
+    if(el>=TIME && !answered) timeout();
+  },200);
+}
+function updateHud(){
+  $("score").textContent=score;
+  $("streak").textContent="🔥 "+streak;
+  $("right").textContent=correct;
+  $("best").textContent=best;
+}
+function answer(i){
+  if(answered||locked) return;
+  answered=true; clearInterval(window._t);
+  const c=Q[idx], elapsed=(Date.now()-qStart)/1000;
+  const btns=[...document.querySelectorAll(".opt")];
+  btns.forEach((b,k)=>{ b.disabled=true; if(k===c.a) b.classList.add("correct"); });
+  const ok = i===c.a;
+  let gain=0, msg="";
+  if(ok){
+    correct++; streak++;
+    const think = Math.min(100, Math.floor(elapsed*10));
+    const trap = c.t==="trap"?50:0;
+    gain = 100 + think + trap + Math.min(streak-1,9)*10;
+    score+=gain;
+    msg = `<b>✅ Benar! +${gain} poin</b>`;
+    if(c.t==="trap" && elapsed<4) msg+="<br>Kamu cepat memakai jebakan. Bonus waktu kecil.";
+    else if(elapsed<4) msg+="<br>Cepat sekali — tapi bonus waktu hilang.";
+    if(c.t==="trap") msg+="<br>Itulah jebakannya: "+c.e;
+    else msg+="<br>"+c.e;
+  } else {
+    streak=0;
+    btns[i].classList.add("wrong");
+    msg = `<b>❌ Salah.</b> Jawabannya: <b>${c.o[c.a]}</b><br>${c.e}`;
+  }
+  $("fb").innerHTML = `<div class="feedback ${ok?"ok":"no"}">${msg}</div>`;
+  const acts=$("actions");
+  acts.innerHTML = `<button class="btn" id="next">Soal berikutnya →</button>`;
+  if(idx===Q.length-1) acts.innerHTML = `<button class="btn" id="next">Lihat hasil →</button>`;
+  $("next").addEventListener("click", ()=>{ idx++; render(); });
+  updateHud();
+}
+function useHint(){
+  if(answered||locked) return;
+  const c=Q[idx];
+  const wrongs = c.o.map((o,i)=>i).filter(i=>i!==c.a);
+  const pick = wrongs[Math.floor(Math.random()*wrongs.length)];
+  document.querySelector(`.opt[data-i="${pick}"]`).classList.add("dim");
+  score=Math.max(0,score-50); updateHud();
+  toast("Satu pengecoh disamarkan (−50)");
+}
+function timeout(){
+  if(answered) return;
+  answered=true; clearInterval(window._t);
+  const c=Q[idx];
+  document.querySelectorAll(".opt").forEach((b,k)=>{ b.disabled=true; if(k===c.a) b.classList.add("correct"); });
+  $("fb").innerHTML = `<div class="feedback no"><b>⏱️ Habis waktu.</b> Jawabannya: <b>${c.o[c.a]}</b><br>${c.e}</div>`;
+  $("actions").innerHTML = `<button class="btn" id="next">Soal berikutnya →</button>`;
+  if(idx===Q.length-1) $("next").outerHTML = `<button class="btn" id="next">Lihat hasil →</button>`;
+  $("next").addEventListener("click", ()=>{ idx++; render(); });
+  updateHud();
+}
+function renderResult(){
+  const acc = Math.round(correct/Q.length*100);
+  v.innerHTML = `
+    <div class="card">
+      <div class="typebar"><span class="typebadge">🏁 Hasil</span><span>${mode==="tantangan"?"Tantangan Hari Ini":"Latihan"}</span></div>
+      <div class="bigstat">${score}</div>
+      <div class="row"><span>Benar</span><b>${correct}/${Q.length} (${acc}%)</b></div>
+      <div class="row"><span>Rasio benar</span><b>${acc>=80?"Jenius!":acc>=60?"Bagus":acc>=40?"Cukup":"Perlu latihan lagi"}</b></div>
+      <div class="row"><span>Skor pribadi terbaik</span><b>${best}</b></div>
+      <button class="btn" id="again">Main lagi</button>
+      <button class="btn blue small" id="daily" style="margin-left:6px">🎯 Tantangan hari ini</button>
+    </div>
+    <div class="legend">Tips: baca premisnya berulang, cari angka/kata yang "terdengar" wajar padahal jebakan.<br>Jawaban cepat bukan tanda pintar.</div>`;
+  $("again").addEventListener("click", ()=>startGame(false));
+  $("daily").addEventListener("click", ()=>startGame(true));
+  if(score>best){ best=score; localStorage.setItem("jk_best",best); }
+  updateHud();
+}
+function toast(msg,bad){
+  const t=$("toast"); t.firstElementChild.textContent=msg; t.className=bad?"bad show":"show";
+  setTimeout(()=>t.className="",2400);
+}
+$("view").addEventListener("click", e=>{});
+startGame(false);
+</script>
+</body>
+</html>
